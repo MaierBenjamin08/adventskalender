@@ -6,10 +6,10 @@
 // Die Werte sind nicht geheim – Firebase-Web-Configs sind öffentlich, geschützt wird über firestore.rules.
 
 export const firebaseConfig = {
-  apiKey: 'DEIN_API_KEY',
-  authDomain: 'DEIN_PROJEKT.firebaseapp.com',
-  projectId: 'DEIN_PROJEKT',
-  storageBucket: 'DEIN_PROJEKT.firebasestorage.app',
-  messagingSenderId: '000000000000',
-  appId: '1:000000000000:web:0000000000000000',
+  apiKey: 'AIzaSyCkjYK3MivPkYPhAbfgAIgo4EhmT3Omhms',
+  authDomain: 'wg-adventskalender.firebaseapp.com',
+  projectId: 'wg-adventskalender',
+  storageBucket: 'wg-adventskalender.firebasestorage.app',
+  messagingSenderId: '422039122743',
+  appId: '1:422039122743:web:5d24859145f4311758e0b2',
 };
