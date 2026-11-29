@@ -301,6 +301,46 @@ export const audio = {
     };
   },
 
+  /** Schneesturm beim Schütteln: Windstoß (gefiltertes Rauschen) + Schneekugel-Glöckchen. */
+  gust() {
+    if (!ctx || !isOn() || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.02;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(300, t);
+    bp.frequency.exponentialRampToValueAtTime(1400, t + 0.9);
+    bp.frequency.exponentialRampToValueAtTime(350, t + 2.6);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+    src.connect(bp).connect(g).connect(sfxBus);
+    src.start(t);
+    src.stop(t + 3);
+    [96, 100, 103, 98, 105, 101].forEach((m, i) => musicBox(t + 0.3 + i * 0.17 + Math.random() * 0.05, m, 0.16, sfxBus, 0.5));
+  },
+
+  /** Rentierschlitten: Schellen + „Jingle Bells“-Motiv, Hintergrundmusik kurz leiser. */
+  sleighBells() {
+    if (!ctx || !isOn() || ctx.state !== 'running') return;
+    const t0 = ctx.currentTime + 0.05;
+    this.duck();
+    setTimeout(() => this.restore(), 3600);
+    for (let i = 0; i < 40; i++) {                      // geschüttelte Glöckchen, an- und abschwellend
+      const t = t0 + i * 0.11 + (i % 2) * 0.025;
+      const v = 0.04 + 0.1 * Math.sin((Math.PI * i) / 40);
+      noiseHit(t, { freq: 7800, q: 3, vel: v, decay: 0.08 });
+      musicBox(t, 98 + ((i * 5) % 7), v * 0.7, sfxBus, 0.3);
+    }
+    const q = 0.19;
+    [[88, 1], [88, 1], [88, 2], [88, 1], [88, 1], [88, 2], [88, 1], [91, 1], [84, 1.5], [86, 0.5], [88, 4]]
+      .reduce((t, [m, d]) => { musicBox(t, m, 0.32, sfxBus); return t + d * q; }, t0 + 0.35);
+  },
+
   /** kind: 'stop' (Walze steht) | 'winner' | 'small' | 'big' */
   fanfare(kind) {
     if (!ctx || !isOn() || ctx.state !== 'running') return;

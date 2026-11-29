@@ -152,20 +152,21 @@ export function buildDoors(onTap) {
   });
 }
 
-export function updateDoors(doors, date, hiddenDoor) {
+/** hidden: Set der Türchen, deren Ergebnis gerade (noch) animiert wird → noch nicht verraten */
+export function updateDoors(doors, date, hidden = new Set()) {
   const byNum = new Map(doors.map((d) => [d.door, d]));
   const opened = new Set(doors.map((d) => d.door));
-  if (hiddenDoor) opened.delete(hiddenDoor);
+  hidden.forEach((n) => opened.delete(n));
   const next = nextDoor(opened);
   const unlocked = unlockedUpTo(date);
 
   for (const [n, el] of doorEls) {
-    const rec = n !== hiddenDoor ? byNum.get(n) : null;
+    const rec = hidden.has(n) ? null : byNum.get(n);
     let state = 'locked';
     if (rec) state = 'open';
     else if (n === next && n <= unlocked) state = 'ready';
     else if (n <= unlocked) state = 'waiting';
-    if (n === hiddenDoor) state = 'spinning';
+    if (hidden.has(n)) state = 'spinning';
 
     if (el.dataset.state !== state) {
       el.dataset.state = state;

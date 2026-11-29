@@ -452,12 +452,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 }
 .test-banner__title { letter-spacing: .2em; font-size: .95rem; }
 .test-banner code { background: rgba(0, 0, 0, .25); padding: 1px 5px; border-radius: 4px; }
-.test-banner input, .test-banner button {
+.test-banner input, .test-banner button, .test-banner select {
   font: inherit; color: #fff;
   background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .4);
   border-radius: 8px; padding: 4px 8px; cursor: pointer;
 }
-.test-banner input { color-scheme: dark; }
+.test-banner input, .test-banner select { color-scheme: dark; }
+.test-banner select option { color: #000; }
 body.is-test::after {
   content: ''; position: fixed; inset: 0; z-index: 45;
   border: 4px solid #d23a4b; pointer-events: none;
@@ -689,6 +690,83 @@ body.is-test .icon-btn { top: 14px; }
 .start-screen__hint { margin: 14px 0 0; font-size: .8rem; color: var(--faint); }
 @keyframes starGlow { 50% { transform: scale(1.06) rotate(4deg); filter: drop-shadow(0 0 40px rgba(246, 221, 155, .95)); } }
 @keyframes breathe { 50% { transform: scale(1.04); box-shadow: 0 10px 40px rgba(226, 182, 92, .5), inset 0 1px 0 rgba(255, 255, 255, .7); } }
+
+/* ---------- Wetter (Regensburg) ---------- */
+.weather { margin: 12px 0 0; font-size: .76rem; color: var(--faint); letter-spacing: .02em; }
+.weather.is-snowing { color: var(--gold-2); }
+
+/* ---------- Live-Ziehung ---------- */
+.live-badge { display: inline-flex; align-items: center; gap: 6px; color: #ff7d89; }
+.live-badge::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: #ff4b5c; box-shadow: 0 0 8px #ff4b5c;
+  animation: livePulse 1.2s ease-in-out infinite;
+}
+@keyframes livePulse { 50% { opacity: .25; } }
+
+/* ---------- Rentierschlitten ---------- */
+.sleigh {
+  position: fixed; left: 0; top: 0; z-index: 60;
+  width: min(80vw, 420px);
+  pointer-events: none;
+  filter: drop-shadow(0 0 14px rgba(246, 221, 155, .55));
+  animation: sleighFly 5.4s cubic-bezier(.3, .1, .65, .9) forwards;
+}
+.sleigh svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sleigh__bob { animation: sleighBob .7s ease-in-out infinite alternate; }
+@keyframes sleighFly {
+  from { transform: translate(-110%, 74vh) rotate(-6deg); }
+  to   { transform: translate(110vw, 4vh) rotate(-14deg); }
+}
+@keyframes sleighBob { to { transform: translateY(-10px) rotate(1.5deg); } }
+.sleigh-sparkle {
+  position: fixed; z-index: 59; pointer-events: none;
+  color: var(--gold-2); font-size: 11px; line-height: 1;
+  text-shadow: 0 0 6px var(--gold-2), 0 0 12px rgba(246, 221, 155, .6);
+  animation: sparkleFall 1.2s ease-out forwards;
+}
+@keyframes sparkleFall { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+
+/* ---------- Kerzenmodus (abends) ---------- */
+/* Eigene Ebene über dem Inhalt, unter Overlays: wärmt + dunkelt ab, Licht flackert sanft. */
+.candlelight {
+  position: fixed; inset: 0; z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.5s ease;
+  background:
+    radial-gradient(140% 110% at 50% 45%, transparent 40%, rgba(5, 2, 0, .55) 100%),
+    rgba(45, 18, 0, .16);
+}
+body.is-evening .candlelight { opacity: 1; }
+.candlelight::before, .candlelight::after {
+  content: ''; position: absolute; inset: 0;
+}
+/* warmer Lichtschein von unten, unregelmäßig flackernd */
+.candlelight::before {
+  background:
+    radial-gradient(90% 55% at 50% 108%, rgba(255, 150, 60, .2), transparent 70%),
+    radial-gradient(55% 40% at 8% 100%, rgba(255, 120, 40, .12), transparent 70%),
+    radial-gradient(55% 40% at 92% 100%, rgba(255, 175, 80, .12), transparent 70%);
+  animation: candleFlicker 4.3s linear infinite;
+}
+/* zweiter Lichtschein oben (vom Kranz), anderer Rhythmus → wirkt organisch */
+.candlelight::after {
+  background: radial-gradient(70% 38% at 50% 18%, rgba(255, 190, 110, .1), transparent 70%);
+  animation: candleFlicker 3.1s linear infinite reverse;
+}
+@keyframes candleFlicker {
+  0% { opacity: .85; } 7% { opacity: 1; } 11% { opacity: .74; } 19% { opacity: .95; }
+  30% { opacity: .86; } 41% { opacity: 1; } 46% { opacity: .78; } 58% { opacity: .97; }
+  70% { opacity: .84; } 83% { opacity: 1; } 91% { opacity: .8; } 100% { opacity: .85; }
+}
+/* Inhalte wärmer, Kerzen leuchten stärker */
+body.is-evening {
+  --card: rgba(255, 190, 120, .045);
+  --line: rgba(236, 170, 90, .26);
+}
+body.is-evening .candle__flame::after { width: 110px; height: 110px; margin: -55px 0 0 -55px; background: radial-gradient(circle, rgba(255, 180, 80, .45), transparent 65%); }
+body.is-evening .masthead__title { filter: drop-shadow(0 2px 26px rgba(255, 170, 70, .4)); }
 
 /* ---------- Weniger Bewegung ---------- */
 @media (prefers-reduced-motion: reduce) {

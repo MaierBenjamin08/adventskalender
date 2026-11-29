@@ -16,6 +16,7 @@
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="candlelight" aria-hidden="true"></div>
 
   <div id="test-banner" class="test-banner" hidden>
     <strong class="test-banner__title">🧪 TESTMODUS</strong>
@@ -23,6 +24,16 @@
     <label class="test-banner__date">Datum <input type="date" id="test-date" min="2026-11-20" max="2027-01-31"></label>
     <button type="button" id="test-today">echtes Datum</button>
     <button type="button" id="test-reset">Zurücksetzen</button>
+    <label class="test-banner__date">Wetter
+      <select id="test-weather">
+        <option value="">echt</option><option value="none">kein Schnee</option>
+        <option value="light">leichter Schnee</option><option value="heavy">starker Schnee</option>
+      </select>
+    </label>
+    <label class="test-banner__date">Tageszeit
+      <select id="test-daytime"><option value="">echt</option><option value="day">Tag</option><option value="evening">Abend</option></select>
+    </label>
+    <button type="button" id="test-shake">Schütteln ❄️</button>
   </div>
 
   <header class="masthead">
@@ -47,7 +58,10 @@
         <div class="wreath__garland" aria-hidden="true"></div>
         <p id="advent-label" class="wreath__label"></p>
       </div>
-      <div id="countdown" class="countdown" aria-label="Countdown bis Heiligabend"></div>
+      <div class="countdown">
+        <div id="countdown" aria-label="Countdown bis Heiligabend"></div>
+        <p id="weather" class="weather" hidden></p>
+      </div>
     </section>
 
     <section id="status" class="status-card is-loading" aria-live="polite">

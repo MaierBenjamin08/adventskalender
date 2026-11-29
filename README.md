@@ -82,6 +82,8 @@ Erreichbar über **`?test=1`** an der URL, z. B. `https://<dein-name>.github.io/
 - **Datum:** Mit dem Datumswähler simulierst du einen beliebigen Tag. Freischaltung, Kerzen, Countdown
   und das Lied des Tages richten sich danach. „echtes Datum“ schaltet die Simulation wieder ab.
 - **Zurücksetzen** löscht alle Test-Türchen.
+- **Wetter** (echt / kein / leichter / starker Schnee) und **Tageszeit** (echt / Tag / Abend) lassen sich vorgeben.
+- **Schütteln ❄️** löst den Schneesturm aus, ohne dass du das Handy schütteln musst.
 - Mit zwei Handys im Testmodus kannst du Live-Sync und gleichzeitiges Drehen ausprobieren.
 
 Ohne `?test=1` wird ein simuliertes Datum ignoriert. Die normale Seite nutzt immer die echte Gerätezeit.
@@ -115,6 +117,19 @@ Fehlt ein Foto, erscheinen stattdessen die Initialen im Kreis. Die Weihnachtsmü
 
 ---
 
+## Extras
+
+- **Live-Ziehung:** Dreht jemand, laufen Walze und Enthüllung auf allen gerade geöffneten Geräten mit
+  (Kennzeichnung „● LIVE“). Das gilt nur für frisch geöffnete Türchen und nur, wenn die Seite im Vordergrund ist.
+  Sonst erscheint wie bisher ein Hinweis mit „Ansehen“.
+- **Echter Schnee:** Die Schneemenge richtet sich nach dem aktuellen Wetter in **Regensburg**
+  ([Open-Meteo](https://open-meteo.com), ohne API-Schlüssel, alle 15 Minuten). Unter dem Countdown steht das Wetter.
+- **Schneekugel:** Handy schütteln, dann gibt es Schneesturm mit Windgeräusch. Das iPhone fragt beim ersten
+  Antippen einmal nach der Bewegungs-Erlaubnis. Das funktioniert nur über HTTPS, also auf GitHub Pages
+  und nicht über die IP von Live Server.
+- **Rentierschlitten:** 5× schnell auf Türchen 24 tippen 🦌
+- **Kerzenmodus:** Von 16:30 bis 7:00 Uhr wird die Seite wärmer und dunkler, mit flackerndem Kerzenlicht.
+
 ## Musik
 
 - Jeden Tag ein anderes gemeinfreies Weihnachtslied (1.–24.12. = Lied Nr. 1–24), live mit der Web Audio API
@@ -143,7 +158,10 @@ js/
   ui.js               Türchen, Rangliste, Verlauf, Sprüche, Toasts
   slot.js             Spielautomat, Enthüllung, Konfetti
   people.js           Namen, Farben, Avatare, Mütze
-  snow.js             Schnee
+  snow.js             Schnee (Stärke + Sturm)
+  weather.js          Wetter Regensburg → Schneemenge
+  fun.js              Schütteln, Rentierschlitten
+  evening.js          Kerzenmodus
   music.js            Noten, automatische Begleitung, Lied des Tages
   songs.js            Die 24 Lieder
   audio.js            Klang-Engine (Spieluhr, Trommelwirbel, Fanfaren)

@@ -306,10 +306,11 @@ async function revealSequence(stage, res, session) {
 // Öffentliche Funktionen
 // ---------------------------------------------------------------------------
 
-function spinStageHTML(door, { replay = false } = {}) {
+function spinStageHTML(door, { replay = false, live = false } = {}) {
+  const tag = live ? ' · <span class="live-badge">live</span>' : replay ? ' · Wiederholung' : '';
   return `
     <button class="stage__skip" type="button">Überspringen ⏭</button>
-    <p class="stage__kicker">Türchen ${door}${replay ? ' · Wiederholung' : ''}</p>
+    <p class="stage__kicker">Türchen ${door}${tag}</p>
     <h2 class="stage__title">Wer darf öffnen?</h2>
     ${slotHTML()}
     <p class="stage__status" aria-live="polite"></p>
@@ -321,10 +322,13 @@ function spinStageHTML(door, { replay = false } = {}) {
  * Dreht Türchen `door`. doDraw() → Promise des gespeicherten Ergebnisses (store.spin).
  * Löst auf, sobald das Overlay geschlossen wurde (Ergebnis oder null bei Abbruch).
  */
-export async function playSpin(door, doDraw, { replay = false } = {}) {
+/** Ist gerade ein Overlay (Spin oder Ergebnis) offen? */
+export const isOverlayOpen = () => !$ov().hidden;
+
+export async function playSpin(door, doDraw, { replay = false, live = false } = {}) {
   preloadConfetti();
   const session = new Session();
-  const stage = openOverlay(spinStageHTML(door, { replay }));
+  const stage = openOverlay(spinStageHTML(door, { replay, live }));
   const skipBtn = stage.querySelector('.stage__skip');
   const status = stage.querySelector('.stage__status');
   const slot = stage.querySelector('.slot');
@@ -342,7 +346,8 @@ export async function playSpin(door, doDraw, { replay = false } = {}) {
     status.classList.remove('is-error');
     reel.spin();
     try {
-      [res] = await Promise.all([doDraw(), session.wait(replay ? 900 : 1400)]); // kurz Spannung aufbauen
+      // kurz Spannung aufbauen; live: das Ergebnis ist schon da → nur kurz anlaufen, damit es synchron bleibt
+      [res] = await Promise.all([doDraw(), session.wait(live ? 300 : replay ? 900 : 1400)]);
       break;
     } catch (e) {
       reel.stop();
