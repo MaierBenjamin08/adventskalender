@@ -1,5 +1,8 @@
 # WG-Adventskalender 2026 🎄
 
+- **Kalender:** <https://maierbenjamin08.github.io/adventskalender/>
+- **Testmodus:** <https://maierbenjamin08.github.io/adventskalender/?test=1> (schreibt nur in `test_doors`)
+
 Adventskalender-Web-App für Tina, Lydia und Benjamin. Vom 1. bis 24.12.2026 lost ein Spielautomat jeden Tag aus,
 **wer** ein Geschenk öffnen darf, **von wem** es ist und ob es ein **großes oder kleines** ist.
 Alle Handys sehen live denselben Stand (Firebase Firestore).
