@@ -1,0 +1,12 @@
+{
+  "name": "wg-adventskalender-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/test-draw.mjs && node test/test-songs.mjs",
+    "test:firestore": "npx -y -p node@22 -p firebase-tools firebase emulators:exec --only firestore --project demo-advent \"node test/test-firestore.mjs\""
+  },
+  "devDependencies": {
+    "firebase": "13.4.0"
+  }
+}

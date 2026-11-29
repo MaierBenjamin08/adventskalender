@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test: Firebase</title>
+  <style>
+    body { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; background: #10151c; color: #e6e6e6; padding: 1rem; }
+    button { font: inherit; padding: .4rem .8rem; margin: 0 .3rem .3rem 0; }
+    .ok { color: #7ddc8a; } .err { color: #ff7a7a; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    td, th { padding: .15rem .6rem; border-bottom: 1px solid #2a3340; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Firebase-Test (schreibt nur in <code>test_doors</code>)</h1>
+  <p id="mode"></p>
+  <button id="spin">Nächstes Türchen drehen</button>
+  <button id="race">Doppel-Dreh (2 gleichzeitig)</button>
+  <button id="all">Alle 24 nacheinander</button>
+  <button id="reset">Zurücksetzen</button>
+  <p>Tipp: Seite in zwei Tabs/Handys öffnen → Live-Sync beobachten.</p>
+  <pre id="log"></pre>
+  <div id="check"></div>
+  <table id="table"></table>
+
+  <script type="module">
+    import { createStore } from '../js/store.js';
+    import { checkSeason } from '../js/draw.js';
+    import { nextDoor } from '../js/dates.js';
+
+    const $ = (id) => document.getElementById(id);
+    const log = (msg, cls = '') => { $('log').innerHTML = `<span class="${cls}">${msg}</span>\n` + $('log').innerHTML; };
+    const ALL_UNLOCKED = new Date(2026, 11, 31); // für den Test sind alle Türchen frei
+
+    let doors = [];
+    const store = await createStore({ testMode: true }).catch((e) => { log(e.message, 'err'); throw e; });
+    $('mode').textContent = `Modus: ${store.mode} · Collection: ${store.collectionName}`;
+
+    store.subscribe((d) => {
+      doors = d;
+      const errs = checkSeason(d, { complete: d.length === 24 });
+      $('check').innerHTML = errs.length
+        ? `<p class="err">❌ ${errs.join('<br>')}</p>`
+        : `<p class="ok">✅ ${d.length}/24 Türchen, alle Regeln eingehalten</p>`;
+      $('table').innerHTML = '<tr><th>#</th><th>Empfänger</th><th>von</th><th>Größe</th><th>geöffnet</th></tr>' +
+        d.map((r) => `<tr><td>${r.door}</td><td>${r.recipient}</td><td>${r.giver}</td><td>${r.size}</td><td>${r.openedAt?.toLocaleString('de-DE') ?? '…'}</td></tr>`).join('');
+    }, (e) => log('Sync-Fehler: ' + e.message, 'err'));
+
+    const next = () => nextDoor(new Set(doors.map((d) => d.door)));
+
+    async function spinOnce(n = next()) {
+      if (n === null) return log('Alle Türchen sind offen.');
+      const t = performance.now();
+      try {
+        const r = await store.spin(n, ALL_UNLOCKED);
+        log(`#${r.door}: ${r.recipient} ← ${r.giver} (${r.size}) · drawnByMe=${r.drawnByMe} · ${(performance.now() - t).toFixed(0)} ms`, 'ok');
+        return r;
+      } catch (e) { log(`#${n}: [${e.code}] ${e.message}`, 'err'); }
+    }
+
+    $('spin').onclick = () => spinOnce();
+    $('race').onclick = async () => {
+      const n = next();
+      const [a, b] = await Promise.all([spinOnce(n), spinOnce(n)]);
+      const same = a && b && a.recipient === b.recipient && a.giver === b.giver && a.size === b.size;
+      log(same && a.drawnByMe !== b.drawnByMe
+        ? `Race ok: genau eine Ziehung zählte, beide zeigen dasselbe Ergebnis.`
+        : `Race-Ergebnis prüfen! a=${JSON.stringify(a)} b=${JSON.stringify(b)}`, same ? 'ok' : 'err');
+    };
+    $('all').onclick = async () => { while (next() !== null) if (!(await spinOnce())) break; };
+    $('reset').onclick = async () => {
+      try { await store.reset(); log('Zurückgesetzt.', 'ok'); } catch (e) { log(e.message, 'err'); }
+    };
+  </script>
+</body>
+</html>

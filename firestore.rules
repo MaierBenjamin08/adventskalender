@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Adventskalender: Türchen dürfen nur EINMAL angelegt werden – kein Ändern, kein Löschen.
+// Die Ziehung selbst passiert im Client (js/draw.js); die Rules prüfen nur die Form und
+// die harten Regeln, die sich ohne viel Rechnerei prüfen lassen.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isPerson(p) {
+      return p in ['tina', 'lydia', 'benjamin'];
+    }
+
+    function validDoor(coll, id) {
+      let d = request.resource.data;
+      let n = int(id);
+      let prev = /databases/$(database)/documents/$(coll)/$(string(n - 1));
+      return id.matches('^([1-9]|1[0-9]|2[0-4])$')
+        && d.keys().hasOnly(['recipient', 'giver', 'size', 'openedAt'])
+        && d.keys().hasAll(['recipient', 'giver', 'size', 'openedAt'])
+        && isPerson(d.recipient) && isPerson(d.giver) && d.recipient != d.giver
+        && d.size in ['gross', 'klein']
+        && d.openedAt == request.time
+        // Reihenfolge: Türchen N nur, wenn N-1 schon offen ist
+        && (n == 1 || exists(prev))
+        // Große Geschenke nur in 1–21 und nie direkt nach einem großen
+        && (d.size == 'klein' || (n <= 21 && (n == 1 || get(prev).data.size != 'gross')));
+    }
+
+    match /doors/{id} {
+      allow read: if true;
+      allow create: if validDoor('doors', id);   // create greift nur, wenn das Dokument noch nicht existiert
+      allow update, delete: if false;
+    }
+
+    // Testmodus (?test=1): gleiche Regeln, aber Löschen erlaubt (Zurücksetzen)
+    match /test_doors/{id} {
+      allow read: if true;
+      allow create: if validDoor('test_doors', id);
+      allow delete: if true;
+      allow update: if false;
+    }
+
+    // Alles andere: gesperrt
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

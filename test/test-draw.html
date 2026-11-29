@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test: Auslosung</title>
+  <style>
+    body { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; background: #10151c; color: #e6e6e6; padding: 1rem; }
+    pre { white-space: pre-wrap; }
+    button { font: inherit; padding: .4rem .8rem; }
+  </style>
+</head>
+<body>
+  <h1>Auslosung – 10.000 Saisons</h1>
+  <button id="run">Test starten</button>
+  <pre id="out"></pre>
+  <script type="module">
+    import { runSuite } from './draw-suite.js';
+    const out = document.getElementById('out');
+    document.getElementById('run').onclick = () => {
+      out.textContent = 'läuft …\n';
+      // kurz warten, damit „läuft …“ gerendert wird
+      setTimeout(() => {
+        const lines = [];
+        runSuite({ seasons: 10000, log: (l) => lines.push(l) });
+        out.textContent = lines.join('\n');
+      }, 30);
+    };
+  </script>
+</body>
+</html>
