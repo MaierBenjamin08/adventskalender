@@ -301,31 +301,6 @@ export const audio = {
     };
   },
 
-  /** Dramatischer Meme-Bass-Schlag: tiefer Sinus mit Tonhöhen-Absturz, angezerrt, plus Aufprall. */
-  boom() {
-    if (!ctx || !isOn() || ctx.state !== 'running') return;
-    const t = ctx.currentTime + 0.01;
-    const shaper = ctx.createWaveShaper();
-    const curve = new Float32Array(1024);
-    for (let i = 0; i < curve.length; i++) { const x = (i / 511.5) - 1; curve[i] = Math.tanh(2.5 * x); }
-    shaper.curve = curve;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.9, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    shaper.connect(g).connect(sfxBus);
-    for (const [f0, f1] of [[110, 38], [220, 76]]) {     // Grundton + Oktave für Handy-Lautsprecher
-      const o = ctx.createOscillator();
-      o.frequency.setValueAtTime(f0, t);
-      o.frequency.exponentialRampToValueAtTime(f1, t + 0.9);
-      const og = ctx.createGain();
-      og.gain.value = f0 === 110 ? 0.9 : 0.35;
-      o.connect(og).connect(shaper);
-      o.start(t); o.stop(t + 1.7);
-    }
-    noiseHit(t, { freq: 160, type: 'lowpass', q: 0.7, vel: 0.6, decay: 0.25 });
-  },
-
   /** Schneesturm beim Schütteln: Windstoß (gefiltertes Rauschen) + Schneekugel-Glöckchen. */
   gust() {
     if (!ctx || !isOn() || ctx.state !== 'running') return;

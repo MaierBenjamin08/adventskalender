@@ -132,23 +132,6 @@ Fehlt ein Foto, erscheinen stattdessen die Initialen im Kreis. Die Weihnachtsmü
   und nicht über die IP von Live Server.
 - **Rentierschlitten:** 5× schnell auf Türchen 24 tippen 🦌
 - **Kerzenmodus:** Von 16:30 bis 7:00 Uhr wird die Seite wärmer und dunkler, mit flackerndem Kerzenlicht.
-- **Meme bei großen Geschenken:** Bei einer frischen Ziehung (eigenes Handy und live) erscheint nach dem Öffnen
-  der Box zuerst ein überraschtes Tier mit Bass-Schlag, danach „GROSSES GESCHENK!“. Das n-te große Geschenk
-  bekommt Bild n, so sehen alle Geräte dasselbe. Bei „Nochmal ansehen“ gibt es kein Meme.
-
-### Bildquellen (Memes)
-
-Alle Fotos stammen von Wikimedia Commons, sind gemeinfrei oder CC0 (keine Namensnennung nötig) und wurden
-für die App zugeschnitten und verkleinert (`img/memes/`).
-
-| Bild | Quelle | Urheber | Lizenz |
-|---|---|---|---|
-| Katze | [Shocked tortoiseshell cat in somerset](https://commons.wikimedia.org/wiki/File:Shocked_tortoiseshell_cat_in_somerset.jpg) | Jinyu26 | CC0 |
-| Seehund | [WHATTTTT?!](https://commons.wikimedia.org/wiki/File:WHATTTTT%3F!_(16851828572).jpg) | U.S. Geological Survey | Public Domain |
-| Alpaka | [Calico brown and white alpaca](https://commons.wikimedia.org/wiki/File:Calico_brown_and_white_alpaca_at_Cougar_Mountain_Zoological_Park.jpg) | Dcoetzee | CC0 |
-| Waschbär | [Raccoon face close up](https://commons.wikimedia.org/wiki/File:Raccoon_face_close_up_procyon_lotor.jpg) | Bill Buchanan, U.S. Fish and Wildlife Service | Public Domain |
-| Lemur | [Look in my eyes](https://commons.wikimedia.org/wiki/File:Look_in_my_eyes_(25419442300).jpg) | Mathias Appel | CC0 |
-| Eulen | [Baby burrowing owls!](https://commons.wikimedia.org/wiki/File:Baby_burrowing_owls!.Jpg) | Katie McVey, U.S. Fish and Wildlife Service | Public Domain |
 
 ## Musik
 
@@ -169,7 +152,7 @@ index.html            Seite
 config.js             Firebase-Konfiguration (hier eintragen)
 firestore.rules       Security Rules (in die Firebase-Konsole kopieren)
 css/style.css         Gestaltung
-img/                  Fotos (tina.jpg, lydia.jpg, benjamin.jpg), img/memes/ für die Memes
+img/                  Fotos (tina.jpg, lydia.jpg, benjamin.jpg)
 js/
   main.js             Start, Live-Sync, Spin-Ablauf, Testmodus
   draw.js             Auslosung + Machbarkeitsprüfung
@@ -182,7 +165,6 @@ js/
   weather.js          Wetter Regensburg → Schneemenge
   fun.js              Schütteln, Rentierschlitten
   evening.js          Kerzenmodus
-  memes.js            Meme-Zuordnung für große Geschenke
   music.js            Noten, automatische Begleitung, Lied des Tages
   songs.js            Die 24 Lieder
   audio.js            Klang-Engine (Spieluhr, Trommelwirbel, Fanfaren)

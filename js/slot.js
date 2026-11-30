@@ -257,23 +257,7 @@ async function giverRoulette(el, giver, session) {
   chips.forEach((c, i) => { if (i !== target) c.remove(); });
 }
 
-/** Meme bei großem Geschenk: erst groß mit Bass-Schlag, dann schrumpft es zum schrägen Polaroid. */
-async function showMeme(gift, url, stage, session) {
-  const m = document.createElement('figure');
-  m.className = 'meme';
-  m.innerHTML = `<img src="${url}" alt="Ein Tier schaut völlig überrascht">`;
-  gift.querySelector('.gift__result').before(m);
-  audio.boom();
-  stage.classList.remove('is-quake');
-  void stage.offsetWidth;            // Wackel-Animation neu starten
-  stage.classList.add('is-quake');
-  m.scrollIntoView?.({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
-  await session.wait(2000);
-  m.classList.add('is-small');
-  await session.wait(650);
-}
-
-async function revealSequence(stage, res, session, memeUrl = null) {
+async function revealSequence(stage, res, session) {
   const reveal = stage.querySelector('.reveal');
   const title = stage.querySelector('.stage__title');
 
@@ -305,15 +289,11 @@ async function revealSequence(stage, res, session, memeUrl = null) {
   box.className = 'gift__box is-open';
   await session.wait(450);
   box.remove();
-  if (res.size === 'gross' && memeUrl) await showMeme(gift, memeUrl, stage, session);
   gift.querySelector('.gift__result').innerHTML = sizeResultHTML(res.size);
-  if (res.size === 'gross') gift.querySelector('.gift__result').scrollIntoView?.({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
   title.textContent = res.size === 'gross' ? 'WOW!' : 'Wie schön!';
   audio.fanfare(res.size === 'gross' ? 'big' : 'small');
   if (res.size === 'gross') {
     $ov().classList.add('is-flash');
-    stage.classList.remove('is-quake');
-    void stage.offsetWidth;
     stage.classList.add('is-quake');
     fireConfetti('big');
   } else {
@@ -345,11 +325,7 @@ function spinStageHTML(door, { replay = false, live = false } = {}) {
 /** Ist gerade ein Overlay (Spin oder Ergebnis) offen? */
 export const isOverlayOpen = () => !$ov().hidden;
 
-/**
- * memeFor(res) → Bild-URL oder null: nur bei frischen Ziehungen (eigene + live) übergeben,
- * nicht bei Wiederholungen.
- */
-export async function playSpin(door, doDraw, { replay = false, live = false, memeFor = null } = {}) {
+export async function playSpin(door, doDraw, { replay = false, live = false } = {}) {
   preloadConfetti();
   const session = new Session();
   const stage = openOverlay(spinStageHTML(door, { replay, live }));
@@ -402,9 +378,7 @@ export async function playSpin(door, doDraw, { replay = false, live = false, mem
   await session.wait(350);
   slot.remove();
 
-  const memeUrl = memeFor?.(res) ?? null;
-  if (memeUrl) new Image().src = memeUrl; // vorladen, bis zur Enthüllung vergehen noch ~10 s
-  await revealSequence(stage, res, session, memeUrl);
+  await revealSequence(stage, res, session);
   skipBtn.remove();
   await choose(stage, [{ label: 'Frohe Weihnachten! 🎄', value: true, primary: true }]);
   await closeOverlay();
