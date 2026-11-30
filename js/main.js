@@ -10,6 +10,7 @@ import { audio } from './audio.js';
 import { startWeather, levelFor, describe, getTestWeather, setTestWeather } from './weather.js';
 import { setupShake, secretTaps, flySleigh } from './fun.js';
 import { startCandleMode, getTestDaytime, setTestDaytime } from './evening.js';
+import { memeFor } from './memes.js';
 
 const testMode = new URLSearchParams(location.search).get('test') === '1';
 const LIVE_MAX_AGE_MS = 45_000; // nur frisch geöffnete Türchen live mitzeigen (nicht beim Neuladen)
@@ -27,6 +28,8 @@ let snow;
 
 const visibleDoors = () => state.doors.filter((d) => !state.hidden.has(d.door));
 const findDoor = (n) => visibleDoors().find((d) => d.door === n);
+// Meme nur bei frischen Ziehungen (eigener Spin + Live), Historie aller gespeicherten Türchen
+const memeOpt = { memeFor: (rec) => memeFor(rec, state.doors) };
 
 function render() {
   const date = now();
@@ -79,7 +82,7 @@ async function startSpin(n) {
   state.hidden.add(n);
   audio.duck();
   try {
-    await playSpin(n, () => state.store.spin(n));
+    await playSpin(n, () => state.store.spin(n), memeOpt);
   } finally {
     state.hidden.delete(n);
     state.spinning = false;
@@ -109,7 +112,7 @@ async function runLiveQueue() {
   try {
     while (liveQueue.length) {
       const d = liveQueue.shift();
-      await playSpin(d.door, () => Promise.resolve({ ...d, drawnByMe: true }), { live: true });
+      await playSpin(d.door, () => Promise.resolve({ ...d, drawnByMe: true }), { live: true, ...memeOpt });
       state.hidden.delete(d.door);
       render();
     }
