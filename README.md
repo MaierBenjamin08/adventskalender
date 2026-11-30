@@ -132,6 +132,9 @@ Fehlt ein Foto, erscheinen stattdessen die Initialen im Kreis. Die Weihnachtsmü
   und nicht über die IP von Live Server.
 - **Rentierschlitten:** 5× schnell auf Türchen 24 tippen 🦌
 - **Kerzenmodus:** Von 16:30 bis 7:00 Uhr wird die Seite wärmer und dunkler, mit flackerndem Kerzenlicht.
+- **Spezialeffekt bei großen Geschenken:** Die Box lädt sich auf, drei Blitze schlagen mit Donner ein, dann
+  explodiert sie mit Lichtblitz, Schockwelle, Funkenregen, Bildschirmbeben und Feuerwerk, danach „GROSSES GESCHENK!“.
+  Bei reduzierter Bewegung gibt es nur Donner und Explosionsgeräusch, ohne Blitze.
 
 ## Musik
 

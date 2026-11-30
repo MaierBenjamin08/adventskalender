@@ -301,6 +301,43 @@ export const audio = {
     };
   },
 
+  /** Donner zum Blitz: scharfer Knall + tiefes Grollen. */
+  thunder() {
+    if (!ctx || !isOn() || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.01;
+    noiseHit(t, { freq: 2500, type: 'highpass', q: 0.5, vel: 0.45, decay: 0.12 });
+    noiseHit(t + 0.03, { freq: 260, type: 'lowpass', q: 0.6, vel: 0.5, decay: 1.4 });
+    noiseHit(t + 0.25, { freq: 180, type: 'lowpass', q: 0.6, vel: 0.3, decay: 1.1 });
+  },
+
+  /** Explosion: tiefer Bass-Schlag mit Tonhöhen-Absturz (angezerrt), Druckwelle, Knistern. */
+  explosion() {
+    if (!ctx || !isOn() || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.01;
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(3 * (i / 511.5 - 1));
+    shaper.curve = curve;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.95, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    shaper.connect(g).connect(sfxBus);
+    for (const [f0, f1, amp] of [[120, 32, 0.9], [240, 64, 0.35]]) { // Oktave darüber für Handy-Lautsprecher
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + 1.1);
+      og.gain.value = amp;
+      o.connect(og).connect(shaper);
+      o.start(t); o.stop(t + 1.9);
+    }
+    noiseHit(t, { freq: 900, type: 'lowpass', q: 0.5, vel: 0.7, decay: 1.3 });       // Druckwelle
+    for (let i = 0; i < 14; i++) {                                                     // Knistern / Funken
+      noiseHit(t + 0.15 + Math.random() * 1.1, { freq: 4000 + Math.random() * 3000, q: 4, vel: 0.08 + Math.random() * 0.1, decay: 0.03 });
+    }
+  },
+
   /** Schneesturm beim Schütteln: Windstoß (gefiltertes Rauschen) + Schneekugel-Glöckchen. */
   gust() {
     if (!ctx || !isOn() || ctx.state !== 'running') return;

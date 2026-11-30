@@ -768,6 +768,52 @@ body.is-evening {
 body.is-evening .candle__flame::after { width: 110px; height: 110px; margin: -55px 0 0 -55px; background: radial-gradient(circle, rgba(255, 180, 80, .45), transparent 65%); }
 body.is-evening .masthead__title { filter: drop-shadow(0 2px 26px rgba(255, 170, 70, .4)); }
 
+/* ---------- Spezialeffekt großes Geschenk: Blitze + Explosion ---------- */
+.fx-bolt, .fx-flash { position: fixed; inset: 0; pointer-events: none; }
+.fx-bolt { z-index: 1500; animation: boltFade .55s ease-out forwards; }
+.fx-bolt svg { width: 100%; height: 100%; overflow: visible; }
+.fx-bolt polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fx-bolt .glow { stroke: rgba(160, 205, 255, .55); stroke-width: 11; filter: blur(4px); }
+.fx-bolt .core { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #bfe0ff); }
+.fx-bolt .thin { stroke-width: 1.6; }
+.fx-bolt .glow.thin { stroke-width: 6; }
+@keyframes boltFade { 0% { opacity: 1; } 25% { opacity: .55; } 40% { opacity: 1; } 100% { opacity: 0; } }
+
+.fx-flash { z-index: 1400; }
+.fx-flash--soft { background: radial-gradient(circle at 50% 30%, rgba(200, 225, 255, .28), rgba(200, 225, 255, .08) 70%); animation: fxFlash .4s ease-out forwards; }
+.fx-flash--white { background: radial-gradient(circle at 50% 60%, #fff, rgba(255, 244, 210, .85) 45%, rgba(255, 214, 140, .4) 80%); animation: fxFlash .8s ease-out forwards; }
+@keyframes fxFlash { from { opacity: 1; } to { opacity: 0; } }
+
+.fx-shockwave {
+  position: fixed; z-index: 1450; pointer-events: none;
+  width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 240, 195, .95);
+  box-shadow: 0 0 30px rgba(255, 205, 110, .9), inset 0 0 22px rgba(255, 205, 110, .7);
+  animation: shockwave .95s cubic-bezier(.1, .75, .3, 1) forwards;
+}
+.fx-shockwave--2 { border-color: rgba(255, 255, 255, .85); animation-delay: .13s; animation-fill-mode: both; }
+@keyframes shockwave {
+  from { transform: scale(.2); opacity: 1; }
+  to   { transform: scale(24); opacity: 0; border-width: 1px; }
+}
+
+.gift__box.is-charging { filter: brightness(1.5) drop-shadow(0 0 16px #ffd56b) drop-shadow(0 0 42px #fff2c9); }
+.gift__box.is-explode { animation: boxExplode .4s ease-out forwards; }
+@keyframes boxExplode {
+  0%   { transform: scale(1); filter: brightness(2); }
+  35%  { transform: scale(1.5); opacity: 1; filter: brightness(4) blur(1px); }
+  100% { transform: scale(2.3); opacity: 0; filter: brightness(6) blur(8px); }
+}
+
+.stage.is-bigquake { animation: bigquake .85s; }
+@keyframes bigquake {
+  10%, 90% { transform: translate(-3px, 2px); }
+  20%, 80% { transform: translate(9px, -4px) rotate(.4deg); }
+  30%, 50%, 70% { transform: translate(-13px, 6px) rotate(-.8deg); }
+  40%, 60% { transform: translate(13px, -4px) rotate(.8deg); }
+}
+
 /* ---------- Weniger Bewegung ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

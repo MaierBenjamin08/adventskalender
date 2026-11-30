@@ -257,6 +257,105 @@ async function giverRoulette(el, giver, session) {
   chips.forEach((c, i) => { if (i !== target) c.remove(); });
 }
 
+// ---------------------------------------------------------------------------
+// Spezialeffekt bei großem Geschenk: Blitze schlagen in die Box, sie explodiert
+// ---------------------------------------------------------------------------
+
+/** Gezackter Blitz per Mittelpunkt-Verschiebung (jede Runde halbiert sich die Auslenkung). */
+function boltPoints(x0, y0, x1, y1, rounds = 6) {
+  let pts = [[x0, y0], [x1, y1]];
+  let disp = Math.hypot(x1 - x0, y1 - y0) / 3.5;
+  for (let r = 0; r < rounds; r++) {
+    const next = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+      next.push([(ax + bx) / 2 + (Math.random() - 0.5) * disp, (ay + by) / 2 + (Math.random() - 0.5) * disp * 0.35], [bx, by]);
+    }
+    pts = next;
+    disp /= 2;
+  }
+  return pts;
+}
+
+function fxElement(className, styles = {}, html = '') {
+  const el = document.createElement('div');
+  el.className = className;
+  el.setAttribute('aria-hidden', 'true');
+  Object.assign(el.style, styles);
+  el.innerHTML = html;
+  el.addEventListener('animationend', () => el.remove(), { once: true });
+  document.body.appendChild(el);
+  return el;
+}
+
+function lightning(tx, ty) {
+  const w = innerWidth, h = innerHeight;
+  const sx = w * (0.15 + Math.random() * 0.7);
+  const main = boltPoints(sx, -10, tx, ty);
+  // Seitenast ab einem Punkt im oberen Drittel
+  const k = Math.floor(main.length * (0.2 + Math.random() * 0.25));
+  const [bx, by] = main[k];
+  const branch = boltPoints(bx, by, bx + (Math.random() < 0.5 ? -1 : 1) * w * (0.2 + Math.random() * 0.2), by + h * 0.18, 5);
+  const line = (pts, cls) => `<polyline class="${cls}" points="${pts.map((p) => p.map(Math.round).join(',')).join(' ')}"/>`;
+  fxElement('fx-bolt', {}, `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    ${line(main, 'glow')}${line(branch, 'glow thin')}${line(main, 'core')}${line(branch, 'core thin')}</svg>`);
+  fxElement('fx-flash fx-flash--soft');
+  audio.thunder();
+}
+
+async function sparks(x, y) {
+  const confetti = await preloadConfetti();
+  if (!confetti || reduceMotion()) return;
+  const origin = { x: x / innerWidth, y: y / innerHeight };
+  const base = { origin, zIndex: 2000, disableForReducedMotion: true };
+  // Funken: klein, schnell, in alle Richtungen
+  confetti({ ...base, particleCount: 140, spread: 360, startVelocity: 58, gravity: 0.7, decay: 0.9, scalar: 0.7, ticks: 140,
+    shapes: ['circle'], colors: ['#ffffff', '#fff2c9', '#f6dd9b', '#ffb347', '#ff7b39'] });
+  // Splitter der Box: rot-golden
+  confetti({ ...base, particleCount: 40, spread: 360, startVelocity: 40, gravity: 1.1, scalar: 1.3, ticks: 160,
+    shapes: ['square'], colors: ['#a3283a', '#c03a4c', '#e2b65c'] });
+  // Feuerwerk an zufälligen Stellen
+  setTimeout(() => {
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => confetti({ zIndex: 2000, disableForReducedMotion: true, particleCount: 70, spread: 360, startVelocity: 26,
+        gravity: 0.5, decay: 0.92, ticks: 160, scalar: 0.8, shapes: ['circle', 'star'],
+        origin: { x: 0.15 + Math.random() * 0.7, y: 0.12 + Math.random() * 0.35 },
+        colors: [['#f6dd9b', '#fff'], ['#ff5c6c', '#ffd1d6'], ['#7ee0b5', '#e8fff4'], ['#9fc4ff', '#fff']][i] }), i * 260);
+    }
+  }, 350);
+}
+
+async function bigExplosion(stage, box, session) {
+  const r = box.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height * 0.6;
+  const calm = reduceMotion();
+
+  // 1) Aufladen + Blitze schlagen ein (bewusst nur 3 Blitze, sanfter Bildschirm-Blitz → fotosensitiv unkritisch)
+  box.className = 'gift__box lvl-3 is-charging';
+  if (!calm) {
+    lightning(cx, cy);
+    setTimeout(() => lightning(cx, cy), 280);
+    setTimeout(() => lightning(cx, cy), 620);
+  } else {
+    audio.thunder();
+  }
+  await session.wait(900);
+
+  // 2) Explosion
+  box.className = 'gift__box is-explode';
+  audio.explosion();
+  if (!calm) {
+    fxElement('fx-flash fx-flash--white');
+    fxElement('fx-shockwave', { left: `${cx}px`, top: `${cy}px` });
+    fxElement('fx-shockwave fx-shockwave--2', { left: `${cx}px`, top: `${cy}px` });
+    stage.classList.remove('is-bigquake');
+    void stage.offsetWidth;
+    stage.classList.add('is-bigquake');
+  }
+  sparks(cx, cy);
+  await session.wait(750);
+}
+
 async function revealSequence(stage, res, session) {
   const reveal = stage.querySelector('.reveal');
   const title = stage.querySelector('.stage__title');
@@ -286,8 +385,12 @@ async function revealSequence(stage, res, session) {
     await session.wait(lvl === 3 ? 900 : 700);
   }
   roll.stop();
-  box.className = 'gift__box is-open';
-  await session.wait(450);
+  if (res.size === 'gross') {
+    await bigExplosion(stage, box, session);   // Blitze + Explosion statt Deckel-Abheben
+  } else {
+    box.className = 'gift__box is-open';
+    await session.wait(450);
+  }
   box.remove();
   gift.querySelector('.gift__result').innerHTML = sizeResultHTML(res.size);
   title.textContent = res.size === 'gross' ? 'WOW!' : 'Wie schön!';
